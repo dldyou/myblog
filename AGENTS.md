@@ -28,6 +28,11 @@
 - 패키지 및 런타임 버전을 고정하고 Lockfile을 관리한다.
 - 변경 범위의 테스트와 가능한 공통 검사 명령을 실행한 결과를 기록한다.
 - 도구의 공통 설정을 재사용하고 테스트는 실제 동작과 회귀 위험을 검증한다.
+- 커밋 전 Husky, lint-staged, Commitlint의 변경 파일 검사와 메시지 검증을 준수한다.
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test:unit`, `pnpm test:integration`, `pnpm test:coverage`, `pnpm test:e2e` 중 변경에 필요한 검사를 실행한다.
+- 단위 테스트는 구현 파일과 같은 디렉터리, 통합 테스트는 앱별 `test/integration`, E2E 테스트는 `apps/web/test/e2e`에 배치한다.
+- 전체 커버리지 필수 기준은 Line, Statement, Function 80%와 Branch 75%이다. 핵심 모듈은 90%를 품질 목표로 관리한다.
+- 실제 외부 서비스 접근은 별도 통합 환경에서 검증하고 일반 테스트에서는 독립적인 시드 데이터와 Fixture, Mock을 사용한다.
 
 ## Code Review Rules
 

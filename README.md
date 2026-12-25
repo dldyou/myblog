@@ -4,11 +4,11 @@
 
 ## 애플리케이션
 
-| 앱 | 기술 | 로컬 주소 |
-| --- | --- | --- |
-| Web | Next.js, React, Tailwind CSS | http://localhost:3000 |
-| API | NestJS | http://localhost:3001/health |
-| Agent | NestJS | http://localhost:3002/health |
+| 앱    | 기술                         | 로컬 주소                    |
+| ----- | ---------------------------- | ---------------------------- |
+| Web   | Next.js, React, Tailwind CSS | http://localhost:3000        |
+| API   | NestJS                       | http://localhost:3001/health |
+| Agent | NestJS                       | http://localhost:3002/health |
 
 ## 시작하기
 
@@ -24,6 +24,17 @@ pnpm dev
 ```bash
 pnpm build
 pnpm typecheck
+```
+
+코드 품질 및 테스트 검사는 다음 명령어를 사용합니다. 통합 테스트에는 Docker가 필요하고 브라우저 E2E에는 Playwright Chromium 설치가 필요합니다.
+
+```bash
+pnpm lint
+pnpm format:check
+pnpm test:unit
+pnpm test:integration
+pnpm test:coverage
+pnpm test:e2e
 ```
 
 ## 개발 문서

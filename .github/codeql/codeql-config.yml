@@ -1,0 +1,12 @@
+name: myblog security analysis
+queries:
+  - uses: security-and-quality
+paths:
+  - apps
+  - packages
+  - scripts
+paths-ignore:
+  - '**/node_modules/**'
+  - '**/dist/**'
+  - '**/.next/**'
+  - '**/coverage/**'
