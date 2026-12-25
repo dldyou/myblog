@@ -16,6 +16,9 @@ Node.js 24.22.1과 pnpm 11.25.0을 사용합니다. Node.js 버전은 `.node-ver
 
 ```bash
 pnpm install --frozen-lockfile
+pnpm infra:up
+pnpm db:migrate
+pnpm db:seed
 pnpm dev
 ```
 

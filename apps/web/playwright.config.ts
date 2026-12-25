@@ -12,7 +12,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3000',
+    command: 'node run.mjs start',
+    env: { PORT: '3000', HOST: '127.0.0.1' },
     url: 'http://127.0.0.1:3000',
     reuseExistingServer: false,
     timeout: 60_000,

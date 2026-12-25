@@ -1,0 +1,25 @@
+name: myblog-prod
+services:
+  postgres:
+    extends: { file: compose.deploy-base.yml, service: postgres }
+  redis:
+    extends: { file: compose.deploy-base.yml, service: redis }
+  web:
+    extends: { file: compose.deploy-base.yml, service: web }
+    environment:
+      APP_ENV: production
+    ports:
+      - '127.0.0.1:${WEB_PORT:-3000}:3000'
+  api:
+    extends: { file: compose.deploy-base.yml, service: api }
+    environment:
+      APP_ENV: production
+    ports:
+      - '127.0.0.1:${API_PORT:-3001}:3001'
+  agent:
+    extends: { file: compose.deploy-base.yml, service: agent }
+    environment:
+      APP_ENV: production
+volumes:
+  postgres-data:
+  redis-data:

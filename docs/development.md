@@ -20,14 +20,23 @@ Corepack이 설치되어 있다면 `corepack pnpm`을 사용해 `package.json`�
 
 ```bash
 pnpm install --frozen-lockfile
+pnpm infra:up
+pnpm db:migrate
+pnpm db:seed
 pnpm dev
 ```
 
-| 서비스             | 기본 주소                      |
-| ------------------ | ------------------------------ |
-| Web                | `http://localhost:3000`        |
-| API Health Check   | `http://localhost:3001/health` |
-| Agent Health Check | `http://localhost:3002/health` |
+필요에 따라 루트의 `.env.example`을 `.env.local`로 복사한 뒤 로컬 포트나 계정 설정을 변경한다. `pnpm infra:up`과 앱은 `.env.local`이 있을 때 해당 값을 사용하고, 기본 개발 설정으로도 실행할 수 있다.
+
+| 서비스                | 기본 주소                            |
+| --------------------- | ------------------------------------ |
+| Web                   | `http://localhost:3000`              |
+| API Health Check      | `http://localhost:3001/health`       |
+| Agent Health Check    | `http://localhost:3002/health`       |
+| API Storage Readiness | `http://localhost:3001/health/ready` |
+| Agent Status          | `http://localhost:3002/status`       |
+| PostgreSQL            | `127.0.0.1:5432`                     |
+| Redis                 | `127.0.0.1:6379`                     |
 
 API 및 Agent Health Check는 각각 다음 JSON을 반환한다.
 
@@ -37,6 +46,60 @@ API 및 Agent Health Check는 각각 다음 JSON을 반환한다.
 
 ```json
 { "service": "agent", "status": "ok" }
+```
+
+API Storage Readiness는 PostgreSQL과 Redis 연결을 실제로 검사한다. Agent Status의 기본 모드는 개발용 Mock이다.
+
+## 로컬 Docker 및 데이터베이스
+
+Docker Desktop 또는 Linux Docker Engine과 Docker Compose가 필요하다. 기본 Compose 구성은 `myblog-dev` 프로젝트의 PostgreSQL과 Redis만 실행하며 데이터는 각 Docker Volume에 보존된다.
+
+| 명령                 | 역할                                              |
+| -------------------- | ------------------------------------------------- |
+| `pnpm infra:up`      | PostgreSQL과 Redis 실행 및 준비 상태 확인         |
+| `pnpm infra:down`    | 개발 컨테이너·네트워크 중지 및 정리               |
+| `pnpm infra:apps:up` | DB·Redis 및 Web·API·Agent 전체 컨테이너 빌드·실행 |
+| `pnpm db:migrate`    | 로컬 DB에 저장소의 Prisma 마이그레이션 적용       |
+| `pnpm db:seed`       | 비공개 개발용 게시글 시드 생성                    |
+| `pnpm db:reset`      | 로컬 DB 초기화 및 마이그레이션 재적용             |
+
+`infra:down`은 데이터 볼륨을 보존한다. `db:reset`은 데이터가 삭제되는 명시적 작업이며 `APP_ENV=local`, 루프백 주소, `myblog_local` 데이터베이스 조건을 검증한다. 시드와 마이그레이션 명령에도 같은 로컬 대상 검증을 적용한다. 시드는 여러 번 실행해도 동일한 시드 게시글을 중복 생성하지 않는다.
+
+새로운 Prisma 마이그레이션이 필요하면 `apps/api`의 Prisma CLI에서 로컬 데이터베이스를 대상으로 `prisma migrate dev --name <변경명>`을 실행하고 생성된 마이그레이션을 검토한다. 생성된 Prisma Client는 빌드 및 타입 검사 시 `prisma generate`로 준비한다.
+
+### 전체 Docker 구성
+
+호스트에서 개발 모드로 실행 중인 앱을 종료한 후 다음 명령을 실행한다.
+
+```bash
+pnpm infra:apps:up
+pnpm db:migrate
+pnpm db:seed
+```
+
+Compose `apps` Profile은 Web, API, Agent를 추가 실행한다. 모든 공개 로컬 포트는 루프백 주소에 바인딩하고 컨테이너 간 PostgreSQL 및 Redis 통신은 Compose 네트워크를 사용한다.
+
+Dockerfile은 애플리케이션별로 구성되어 있으며 Multi-stage Build, Node.js 고정 이미지, 비루트 사용자, Health Check를 사용한다.
+
+### Agent Docker 통합 모드
+
+로컬 테스트 전용 `docker-integration` Profile은 라벨이 지정된 별도 컨테이너와 Docker 소켓을 사용하는 Agent를 실행한다. 테스트 스크립트에서만 Docker 상태 조회와 지정된 테스트 컨테이너의 시작·중지·재시작을 확인한다.
+
+```bash
+pnpm infra:apps:up
+pnpm infra:docker:check
+pnpm infra:down
+```
+
+Linux Docker 소켓의 그룹 ID가 기본값과 다르면 `.env.local`에서 `DOCKER_SOCKET_GID`를 설정한다. Docker 소켓 접근을 포함하는 프로필은 로컬 통합 검증에 사용하며 컨테이너 제어 대상은 전용 라벨로 제한한다. 일반 개발 모드의 Agent는 Mock으로 실행한다.
+
+### 테스트 및 상용 Compose
+
+`docker/compose.test.yml`과 `docker/compose.prod.yml`은 환경별 독립 프로젝트 이름, 내부 데이터 서비스, 루프백에 바인딩된 Web·API 포트를 구성한다. `docker/deploy.env.example`을 참고하여 안전한 별도 환경 파일을 준비한다. 실제 이미지 참조, 인증 정보, SSH·Caddy 설정 및 서버의 배포 검증은 인프라와 CD 구축 단계에서 적용한다.
+
+```bash
+docker compose --env-file docker/deploy.env.example -f docker/compose.test.yml config --quiet
+docker compose --env-file docker/deploy.env.example -f docker/compose.prod.yml config --quiet
 ```
 
 ## 공통 명령

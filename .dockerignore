@@ -1,0 +1,16 @@
+.git
+.local
+**/node_modules
+**/.next
+**/.turbo
+**/dist
+**/coverage
+**/playwright-report
+**/test-results
+**/*.tsbuildinfo
+**/next-env.d.ts
+**/src/generated
+.env
+.env.*
+!.env.example
+.husky/_

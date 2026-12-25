@@ -3,6 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "dev": "tsc-watch -p tsconfig.build.json --onSuccess \"node dist/main.js\"",
     "build": "tsc -p tsconfig.build.json",
@@ -18,12 +21,14 @@
     "@nestjs/common": "12.7.6",
     "@nestjs/core": "12.7.6",
     "@nestjs/platform-express": "12.7.6",
+    "dockerode": "5.0.1",
     "reflect-metadata": "0.2.2",
     "rxjs": "7.8.2"
   },
   "devDependencies": {
     "@myblog/config": "workspace:*",
     "@nestjs/testing": "12.7.6",
+    "@types/dockerode": "4.0.2",
     "@types/node": "24.19.5",
     "@types/supertest": "7.2.1",
     "supertest": "7.3.2",

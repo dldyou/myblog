@@ -15,6 +15,7 @@ export const baseConfig = [
       '**/playwright-report/**',
       '**/test-results/**',
       '**/next-env.d.ts',
+      'apps/api/src/generated/**',
       '.local/**',
       '.husky/_/**',
     ],

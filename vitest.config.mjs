@@ -10,7 +10,7 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'json-summary', 'html'],
       include: ['apps/*/src/**/*.ts', 'apps/web/app/**/*.{ts,tsx}', 'packages/*/src/**/*.ts'],
-      exclude: ['**/*.spec.ts', '**/*.spec.tsx', '**/*.d.ts'],
+      exclude: ['**/*.spec.ts', '**/*.spec.tsx', '**/*.d.ts', 'apps/api/src/generated/**'],
       thresholds: coverageThresholds,
     },
   },

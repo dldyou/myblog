@@ -2,7 +2,8 @@ import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testconta
 import { RedisContainer, type StartedRedisContainer } from '@testcontainers/redis';
 import { Client } from 'pg';
 import { createClient } from 'redis';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { checkStorageReadiness } from '../../src/health/storage-readiness.js';
 import { postgresImage, redisImage, seedCacheKey, seedRecord } from '../fixtures/storage.js';
 
 describe('isolated PostgreSQL and Redis integration environment', () => {
@@ -55,5 +56,12 @@ describe('isolated PostgreSQL and Redis integration environment', () => {
     expect(result.rows).toEqual([seedRecord]);
     expect(await cache.get(seedCacheKey)).toBe(seedRecord.value);
     expect(await cache.get('test:temporary')).toBeNull();
+  });
+
+  it('checks the application storage readiness against the isolated containers', async () => {
+    vi.stubEnv('APP_ENV', 'test');
+    vi.stubEnv('DATABASE_URL', postgres?.getConnectionUri());
+    vi.stubEnv('REDIS_URL', redis?.getConnectionUrl());
+    await expect(checkStorageReadiness()).resolves.toBeUndefined();
   });
 });

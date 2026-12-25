@@ -26,6 +26,10 @@
     "test:e2e": {
       "dependsOn": ["build"],
       "cache": false
+    },
+    "db:generate": {
+      "dependsOn": ["^build"],
+      "outputs": ["src/generated/prisma/**"]
     }
   }
 }

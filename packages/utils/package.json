@@ -3,12 +3,19 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "files": [
+    "dist"
+  ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./env": {
+      "types": "./dist/env.d.ts",
+      "default": "./dist/env.js"
     }
   },
   "scripts": {
@@ -19,10 +26,12 @@
     "test": "vitest run --config vitest.config.mjs"
   },
   "dependencies": {
-    "@myblog/types": "workspace:*"
+    "@myblog/types": "workspace:*",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@myblog/config": "workspace:*",
+    "@types/node": "24.19.5",
     "typescript": "5.9.3"
   }
 }

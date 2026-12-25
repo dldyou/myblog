@@ -1,0 +1,97 @@
+name: myblog-dev
+
+services:
+  postgres:
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-myblog}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-development-only}
+      POSTGRES_DB: ${POSTGRES_DB:-myblog_local}
+    ports:
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  redis:
+    image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+    command: ['redis-server', '--appendonly', 'yes']
+    ports:
+      - '127.0.0.1:${REDIS_PORT:-6379}:6379'
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  web:
+    profiles: ['apps']
+    image: myblog-web:local
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.web
+    environment:
+      APP_ENV: local
+    ports:
+      - '127.0.0.1:${WEB_PORT:-3000}:3000'
+  api:
+    profiles: ['apps']
+    image: myblog-api:local
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.api
+    environment:
+      APP_ENV: local
+      POSTGRES_HOST: postgres
+      POSTGRES_USER: ${POSTGRES_USER:-myblog}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-development-only}
+      POSTGRES_DB: ${POSTGRES_DB:-myblog_local}
+      REDIS_HOST: redis
+    ports:
+      - '127.0.0.1:${API_PORT:-3001}:3001'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+  agent:
+    profiles: ['apps']
+    image: myblog-agent:local
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.agent
+    environment:
+      APP_ENV: local
+      AGENT_MODE: mock
+    ports:
+      - '127.0.0.1:${AGENT_PORT:-3002}:3002'
+  integration-target:
+    profiles: ['docker-integration']
+    image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+    labels:
+      com.myblog.integration: 'true'
+  agent-docker:
+    profiles: ['docker-integration']
+    image: myblog-agent:local
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.agent
+    environment:
+      APP_ENV: local
+      AGENT_MODE: docker
+    group_add:
+      - '${DOCKER_SOCKET_GID:-0}'
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./agent-smoke.mjs:/app/agent-smoke.mjs:ro
+    depends_on:
+      integration-target:
+        condition: service_started
+
+volumes:
+  postgres-data:
+  redis-data:

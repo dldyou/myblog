@@ -23,4 +23,9 @@ describe('Agent HTTP Health Check', () => {
   it('returns 404 for unknown routes', async () => {
     await request(app.getHttpServer()).get('/missing').expect(404);
   });
+
+  it('provides a mock server snapshot in regular local development', async () => {
+    const response = await request(app.getHttpServer()).get('/status').expect(200);
+    expect(response.body).toMatchObject({ mode: 'mock', containers: [{ state: 'running' }] });
+  });
 });

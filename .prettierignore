@@ -8,5 +8,6 @@
 **/test-results/
 **/next-env.d.ts
 **/*.tsbuildinfo
+apps/api/src/generated/
 pnpm-lock.yaml
 .husky/_/
