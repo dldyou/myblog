@@ -1,2 +1,33 @@
 # myblog
-Personal Blog
+
+개인 블로그와 서버 관리 페이지를 개발하는 TypeScript 모노레포입니다.
+
+## 애플리케이션
+
+| 앱 | 기술 | 로컬 주소 |
+| --- | --- | --- |
+| Web | Next.js, React, Tailwind CSS | http://localhost:3000 |
+| API | NestJS | http://localhost:3001/health |
+| Agent | NestJS | http://localhost:3002/health |
+
+## 시작하기
+
+Node.js 24.22.1과 pnpm 11.25.0을 사용합니다. Node.js 버전은 `.node-version`, pnpm 버전은 루트 `package.json`에 명시되어 있습니다.
+
+```bash
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+전체 빌드와 타입 확인은 다음 명령어로 실행합니다.
+
+```bash
+pnpm build
+pnpm typecheck
+```
+
+## 개발 문서
+
+- [아키텍처](docs/architecture.md)
+- [개발 가이드](docs/development.md)
+- [개발 및 리뷰 지침](AGENTS.md)
