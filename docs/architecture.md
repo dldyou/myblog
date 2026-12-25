@@ -15,14 +15,14 @@ flowchart LR
 
 ## 애플리케이션 및 패키지
 
-| 경로 | 역할 |
-| --- | --- |
-| `apps/web` | 공개 블로그 및 관리자 인터페이스 |
-| `apps/api` | 인증, 콘텐츠 및 서버 관리 API |
-| `apps/agent` | 서버 상태 수집과 승인된 운영 명령 처리 |
-| `packages/types` | 애플리케이션 간 공통 데이터 계약 |
-| `packages/utils` | 재사용 가능한 공통 유틸리티 |
-| `packages/config` | 공유 TypeScript 및 개발 도구 설정 |
+| 경로              | 역할                                   |
+| ----------------- | -------------------------------------- |
+| `apps/web`        | 공개 블로그 및 관리자 인터페이스       |
+| `apps/api`        | 인증, 콘텐츠 및 서버 관리 API          |
+| `apps/agent`      | 서버 상태 수집과 승인된 운영 명령 처리 |
+| `packages/types`  | 애플리케이션 간 공통 데이터 계약       |
+| `packages/utils`  | 재사용 가능한 공통 유틸리티            |
+| `packages/config` | 공유 TypeScript 및 개발 도구 설정      |
 
 Web은 Next.js App Router, React, TypeScript 및 Tailwind CSS를 사용한다. API와 Agent는 NestJS와 TypeScript 기반으로 개발한다.
 

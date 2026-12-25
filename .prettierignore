@@ -1,0 +1,12 @@
+.local/
+**/node_modules/
+**/dist/
+**/.next/
+**/.turbo/
+**/coverage/
+**/playwright-report/
+**/test-results/
+**/next-env.d.ts
+**/*.tsbuildinfo
+pnpm-lock.yaml
+.husky/_/
