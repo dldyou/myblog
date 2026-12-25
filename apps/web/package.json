@@ -1,0 +1,28 @@
+{
+  "name": "@myblog/web",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1 --port 3000",
+    "build": "next build",
+    "start": "next start --hostname 127.0.0.1 --port 3000",
+    "typecheck": "next typegen && tsc --noEmit"
+  },
+  "dependencies": {
+    "@myblog/types": "workspace:*",
+    "@myblog/utils": "workspace:*",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@myblog/config": "workspace:*",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "postcss": "8.5.35",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3"
+  }
+}

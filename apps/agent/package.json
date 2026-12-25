@@ -1,0 +1,27 @@
+{
+  "name": "@myblog/agent",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsc-watch -p tsconfig.build.json --onSuccess \"node dist/main.js\"",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/main.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@myblog/types": "workspace:*",
+    "@myblog/utils": "workspace:*",
+    "@nestjs/common": "12.7.6",
+    "@nestjs/core": "12.7.6",
+    "@nestjs/platform-express": "12.7.6",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2"
+  },
+  "devDependencies": {
+    "@myblog/config": "workspace:*",
+    "@types/node": "24.19.5",
+    "tsc-watch": "7.2.1",
+    "typescript": "5.9.3"
+  }
+}
